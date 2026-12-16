@@ -160,6 +160,23 @@ private fun NumberCard(number: String, busy: Boolean, onLogout: () -> Unit) {
             enabled = !busy,
             onClick = onLogout,
         )
+        // Удаление — на сайте: там номер вводится заново и подтверждается
+        // галочкой, а бэкенд мягко удаляет аккаунт. Ссылка нужна и для
+        // Google Play: удаление должно начинаться из самого приложения.
+        if (Brand.siteUrl.isNotBlank()) {
+            Spacer(Modifier.height(14.dp))
+            Text(
+                text = stringResource(R.string.account_delete),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { Utils.openUri(context, "${Brand.siteUrl.trimEnd('/')}/account/delete") }
+                    .padding(vertical = 8.dp),
+                color = Brand.onDarkMuted,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 

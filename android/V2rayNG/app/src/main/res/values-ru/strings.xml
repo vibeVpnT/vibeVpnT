@@ -641,6 +641,7 @@
     <string name="account_logout">Выйти из аккаунта</string>
     <string name="account_logout_title">Выйти из аккаунта?</string>
     <string name="account_logout_text">Серверы этого аккаунта пропадут с устройства. Войти снова можно по номеру аккаунта.</string>
+    <string name="account_delete">Удалить аккаунт</string>
     <string name="account_login_title">Войти по номеру</string>
     <string name="account_login_other_title">Войти в другой аккаунт</string>
     <string name="account_login_hint">Введите номер аккаунта из 16 цифр.</string>

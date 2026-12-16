@@ -652,6 +652,7 @@
     <string name="account_logout">Sign out</string>
     <string name="account_logout_title">Sign out of the account?</string>
     <string name="account_logout_text">Servers of this account will be removed from the device. You can sign in again with the account number.</string>
+    <string name="account_delete">Delete account</string>
     <string name="account_login_title">Sign in with a number</string>
     <string name="account_login_other_title">Sign in to another account</string>
     <string name="account_login_hint">Enter the 16-digit account number.</string>
