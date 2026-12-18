@@ -167,7 +167,7 @@
     <string name="app_picker_unknown_app">برنومه ناشناس (UID شناسایی نوابیڌه)</string>
 
     <!-- Preferences -->
-    <string name="title_settings">سامووا</string>
+    <string name="title_settings">تنظیمات برنامه</string>
     <string name="title_advanced">سامووا پؽش رئڌه</string>
     <string name="title_core_settings">سامووا هسته</string>
     <string name="title_vpn_settings">سامووا VPN</string>
@@ -371,6 +371,7 @@
     <!-- RoutingSettingActivity -->
     <string name="routing_settings_domain_strategy">نشقه دامنه</string>
     <string name="routing_settings_title">سامووا تور جوستن</string>
+    <string name="routing_rules_title">قوانین مسیریابی</string>
     <string name="routing_settings_tips">ی قانووݩ تینا زمووی ائمال ابۊ ک پوی شرتا ی جۊر بیڌه و من ٱووڌه هوم زمووݩ برقرار بۊن  (AND). قانووا ز روء و بلم واجۊری ابۊن وو ٱولین قانووݩ ی جۊر، ائمال ابۊ.</string>
     <string name="routing_settings_comma_tip">چنتا مقدار ن وا کاما (,) ز یک جوڌا کۊنین.</string>
     <string name="routing_settings_save">زفت کردن</string>
@@ -558,4 +559,6 @@
     <string name="connection_test_empty_message">دووسمندی نؽ</string>
     <string name="value_unknown">نا موشخس</string>
 
+    <string name="account_link_hint">دستگاه جدید یک کد نشان می‌دهد — آن را اینجا اسکن کنید تا وارد این حساب شود. یا برعکس: کد را اینجا نشان دهید تا در این گوشی وارد شوید.</string>
+    <string name="account_link_action">باز کردن</string>
 </resources>

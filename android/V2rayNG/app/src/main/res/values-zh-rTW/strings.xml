@@ -167,7 +167,7 @@
     <string name="app_picker_unknown_app">未知應用程式（無法識別 UID）</string>
 
     <!-- Preferences -->
-    <string name="title_settings">設定</string>
+    <string name="title_settings">應用程式設定</string>
     <string name="title_advanced">進階</string>
     <string name="title_core_settings">核心設定</string>
     <string name="title_vpn_settings">VPN 設定</string>
@@ -369,6 +369,7 @@
     <!-- RoutingSettingActivity -->
     <string name="routing_settings_domain_strategy">網域策略</string>
     <string name="routing_settings_title">路由設定</string>
+    <string name="routing_rules_title">路由規則</string>
     <string name="routing_settings_tips">一條規則只有在所有已設定的比對條件同時符合時才會生效（AND）。規則會由上而下檢查，並套用第一條符合的規則。</string>
     <string name="routing_settings_comma_tip">多個項目請用逗號（,）分隔。</string>
     <string name="routing_settings_save">儲存</string>
@@ -556,4 +557,6 @@
     <string name="connection_test_empty_message">沒有詳細資訊</string>
     <string name="value_unknown">未知</string>
 
+    <string name="account_link_hint">新裝置會顯示一個代碼——在這裡掃描它，即可登入此帳戶。或者反過來：在這裡顯示代碼，在本機登入。</string>
+    <string name="account_link_action">開啟</string>
 </resources>

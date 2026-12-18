@@ -167,7 +167,7 @@
     <string name="app_picker_unknown_app">অজানা অ্যাপ (UID শনাক্ত করা যায়নি)</string>
 
     <!-- Preferences -->
-    <string name="title_settings">সেটিংস</string>
+    <string name="title_settings">অ্যাপ সেটিংস</string>
     <string name="title_advanced">এডভান্সড সেটিংস</string>
     <string name="title_core_settings">কোর সেটিংস</string>
     <string name="title_vpn_settings">VPN সেটিংস</string>
@@ -371,6 +371,7 @@
     <!-- RoutingSettingActivity -->
     <string name="routing_settings_domain_strategy">ডোমেইন কৌশল</string>
     <string name="routing_settings_title">রাউটিং সেটিংস</string>
+    <string name="routing_rules_title">রাউটিং নিয়ম</string>
     <string name="routing_settings_tips">সব নির্ধারিত মিলের শর্ত একসঙ্গে পূরণ হলেই কেবল নিয়মটি প্রয়োগ হবে (AND)। নিয়মগুলি ওপর থেকে নিচে পরীক্ষা করা হয়; প্রথম মিলে যাওয়া নিয়মটি প্রয়োগ করা হয়।</string>
     <string name="routing_settings_comma_tip">একাধিক এন্ট্রি কমা (,) দিয়ে আলাদা করুন।</string>
     <string name="routing_settings_save">সেভ করুন</string>
@@ -558,4 +559,6 @@
     <string name="connection_test_empty_message">কোনো বিবরণ পাওয়া যায়নি</string>
     <string name="value_unknown">অজানা</string>
 
+    <string name="account_link_hint">নতুন ডিভাইস একটি কোড দেখায় — এখানে সেটি স্ক্যান করুন, ডিভাইসটি এই অ্যাকাউন্টে সাইন ইন করবে। অথবা উল্টো: এই ফোনে সাইন ইন করতে এখানে কোড দেখান।</string>
+    <string name="account_link_action">খুলুন</string>
 </resources>

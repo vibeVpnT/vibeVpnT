@@ -167,7 +167,7 @@
     <string name="app_picker_unknown_app">Неизвестное приложение (неопознанный UID)</string>
 
     <!-- Preferences -->
-    <string name="title_settings">Настройки</string>
+    <string name="title_settings">Настройки приложения</string>
     <string name="title_advanced">Расширенные настройки</string>
     <string name="title_core_settings">Настройки ядра</string>
     <string name="title_vpn_settings">Настройки VPN</string>
@@ -375,6 +375,7 @@
     <!-- RoutingSettingActivity -->
     <string name="routing_settings_domain_strategy">Доменная стратегия</string>
     <string name="routing_settings_title">Маршрутизация</string>
+    <string name="routing_rules_title">Правила маршрутизации</string>
     <string name="routing_settings_tips">Правило применяется, только если одновременно выполняются все заданные условия сопоставления (логический оператор «И»). Правила проверяются сверху вниз; применяется первое совпавшее правило.</string>
     <string name="routing_settings_comma_tip">Разделяйте несколько значений запятыми (,).</string>
     <string name="routing_settings_save">Сохранить</string>
@@ -602,6 +603,8 @@
     <string name="trial_offer_decline">Не сейчас</string>
 
     <string name="title_link_device">Вход на другом устройстве</string>
+    <string name="account_link_hint">Новое устройство показывает код — отсканируйте его здесь, и оно войдёт в этот аккаунт. Или наоборот: покажите код здесь, чтобы войти сюда.</string>
+    <string name="account_link_action">Открыть</string>
     <string name="link_show_title">Войти на этом устройстве</string>
     <string name="link_show_hint">Отсканируйте этот код с устройства, где подписка уже есть, — или наберите цифры там вручную.</string>
     <string name="link_get_code">Показать код</string>

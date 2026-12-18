@@ -91,24 +91,39 @@ fun AccountScreen(
                 Spacer(Modifier.height(16.dp))
             }
 
-            LoginCard(
-                loggedIn = state.number.isNotEmpty(),
-                state = state,
-                draft = draft,
-                onDraftChange = { value ->
-                    draft = value.filter(Char::isDigit).take(MobileBackend.ACCOUNT_NUMBER_LENGTH)
-                },
-                onSubmit = {
-                    viewModel.login(draft)
-                },
-            )
+            // Вошли — формы входа в другой аккаунт нет, как у Mullvad и
+            // IVPN: поле номера рядом с открытым аккаунтом только путает.
+            // Сменить аккаунт — выйти, и форма появится.
+            if (state.number.isEmpty()) {
+                LoginCard(
+                    loggedIn = false,
+                    state = state,
+                    draft = draft,
+                    onDraftChange = { value ->
+                        draft = value.filter(Char::isDigit).take(MobileBackend.ACCOUNT_NUMBER_LENGTH)
+                    },
+                    onSubmit = {
+                        viewModel.login(draft)
+                    },
+                )
+                Spacer(Modifier.height(16.dp))
+            }
 
-            Spacer(Modifier.height(16.dp))
+            // Тот же экран кодов, что раньше открывался отдельным пунктом
+            // «Вход на другом устройстве» во вкладке настроек: вошедшему он
+            // нужен, чтобы впустить новое устройство, невошедшему — войти.
             Card {
-                Title(stringResource(R.string.account_qr_title))
-                Hint(stringResource(R.string.account_qr_hint))
-                Spacer(Modifier.height(14.dp))
-                PrimaryButton(text = stringResource(R.string.account_qr_action), onClick = onLinkClick)
+                if (state.number.isNotEmpty()) {
+                    Title(stringResource(R.string.title_link_device))
+                    Hint(stringResource(R.string.account_link_hint))
+                    Spacer(Modifier.height(14.dp))
+                    PrimaryButton(text = stringResource(R.string.account_link_action), onClick = onLinkClick)
+                } else {
+                    Title(stringResource(R.string.account_qr_title))
+                    Hint(stringResource(R.string.account_qr_hint))
+                    Spacer(Modifier.height(14.dp))
+                    PrimaryButton(text = stringResource(R.string.account_qr_action), onClick = onLinkClick)
+                }
             }
 
             if (state.number.isEmpty()) {

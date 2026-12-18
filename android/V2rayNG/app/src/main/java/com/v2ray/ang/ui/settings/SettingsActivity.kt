@@ -51,6 +51,7 @@ import com.v2ray.ang.ui.compose.SettingsMenuItem
 import com.v2ray.ang.ui.compose.SettingsSwitchItem
 import com.v2ray.ang.ui.compose.ThemeManager
 import com.v2ray.ang.ui.compose.verticalScrollbar
+import com.v2ray.ang.ui.logcat.LogcatActivity
 import com.v2ray.ang.util.LogUtil
 import com.v2ray.ang.util.Utils
 import kotlinx.coroutines.launch
@@ -89,7 +90,8 @@ class SettingsActivity : BaseComponentActivity() {
             viewModel = viewModel,
             onBackClick = { finish() },
             onModeHelpClicked = { Utils.openUri(this, AppConfig.APP_WIKI_MODE) },
-            onSystemVpnSettingsClicked = ::openSystemVpnSettings
+            onSystemVpnSettingsClicked = ::openSystemVpnSettings,
+            onLogcatClicked = { startActivity(Intent(this, LogcatActivity::class.java)) }
         )
     }
 }
@@ -100,7 +102,8 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBackClick: () -> Unit,
     onModeHelpClicked: () -> Unit,
-    onSystemVpnSettingsClicked: () -> Unit
+    onSystemVpnSettingsClicked: () -> Unit,
+    onLogcatClicked: () -> Unit
 ) {
     val scrollState = rememberScrollState()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
@@ -717,6 +720,13 @@ fun SettingsScreen(
                     }
                 )
             }
+
+            // Журнал — инструмент для разбора проблем, а не раздел на
+            // каждый день: живёт в конце настроек, а не во вкладке.
+            SettingsMenuItem(
+                title = stringResource(R.string.title_logcat),
+                onClick = onLogcatClicked
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
             NavigationBarsSpacer()

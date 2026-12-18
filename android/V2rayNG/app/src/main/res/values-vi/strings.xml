@@ -167,7 +167,7 @@
     <string name="app_picker_unknown_app">Ứng dụng không xác định (không nhận dạng được UID)</string>
 
     <!-- Preferences -->
-    <string name="title_settings">Cài đặt</string>
+    <string name="title_settings">Cài đặt ứng dụng</string>
     <string name="title_advanced">Cài đặt nâng cao</string>
     <string name="title_core_settings">Cài đặt lõi</string>
     <string name="title_vpn_settings">Cài đặt VPN</string>
@@ -369,6 +369,7 @@
     <!-- RoutingSettingActivity -->
     <string name="routing_settings_domain_strategy">Chiến lược tên miền (DomainStrategy)</string>
     <string name="routing_settings_title">Cài đặt định tuyến</string>
+    <string name="routing_rules_title">Quy tắc định tuyến</string>
     <string name="routing_settings_tips">Quy tắc chỉ được áp dụng khi tất cả điều kiện đối sánh đã đặt đều được thỏa mãn cùng lúc (AND). Các quy tắc được kiểm tra từ trên xuống; quy tắc khớp đầu tiên sẽ được áp dụng.</string>
     <string name="routing_settings_comma_tip">Phân cách nhiều mục bằng dấu phẩy (,).</string>
     <string name="routing_settings_save">Lưu lại</string>
@@ -556,4 +557,6 @@
     <string name="connection_test_empty_message">không có thông tin chi tiết</string>
     <string name="value_unknown">không xác định</string>
 
+    <string name="account_link_hint">Thiết bị mới hiển thị một mã — quét mã đó tại đây để đăng nhập vào tài khoản này. Hoặc ngược lại: hiển thị mã tại đây để đăng nhập trên điện thoại này.</string>
+    <string name="account_link_action">Mở</string>
 </resources>

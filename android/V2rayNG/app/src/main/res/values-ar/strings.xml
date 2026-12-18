@@ -167,7 +167,7 @@
     <string name="app_picker_unknown_app">تطبيق غير معروف (UID غير محدد)</string>
 
     <!-- Preferences -->
-    <string name="title_settings">الإعدادات</string>
+    <string name="title_settings">إعدادات التطبيق</string>
     <string name="title_advanced">إعدادات متقدمة</string>
     <string name="title_core_settings">إعدادات النواة</string>
     <string name="title_vpn_settings">إعدادات VPN</string>
@@ -379,6 +379,7 @@
     <!-- RoutingSettingActivity -->
     <string name="routing_settings_domain_strategy">استراتيجية النطاق</string>
     <string name="routing_settings_title">إعدادات التوجيه</string>
+    <string name="routing_rules_title">قواعد التوجيه</string>
     <string name="routing_settings_tips">لا تُطبَّق القاعدة إلا إذا تحققت جميع شروط المطابقة المحددة معًا (AND). تُفحص القواعد من الأعلى إلى الأسفل، وتُطبَّق أول قاعدة متطابقة.</string>
     <string name="routing_settings_comma_tip">افصل بين الإدخالات المتعددة بفواصل (,).</string>
     <string name="routing_settings_save">حفظ</string>
@@ -566,4 +567,6 @@
     <string name="connection_test_empty_message">لا تتوفر تفاصيل</string>
     <string name="value_unknown">غير معروف</string>
 
+    <string name="account_link_hint">يعرض الجهاز الجديد رمزًا — امسحه هنا ليسجّل الدخول إلى هذا الحساب. أو بالعكس: اعرض رمزًا هنا لتسجيل الدخول على هذا الهاتف.</string>
+    <string name="account_link_action">فتح</string>
 </resources>

@@ -167,7 +167,7 @@
     <string name="app_picker_unknown_app">Unknown app (UID not recognized)</string>
 
     <!-- Preferences -->
-    <string name="title_settings">Settings</string>
+    <string name="title_settings">App settings</string>
     <string name="title_advanced">Advanced Settings</string>
     <string name="title_core_settings">Core Settings</string>
     <string name="title_vpn_settings">VPN Settings</string>
@@ -371,6 +371,7 @@
     <!-- RoutingSettingActivity -->
     <string name="routing_settings_domain_strategy">Domain strategy</string>
     <string name="routing_settings_title">Routing Settings</string>
+    <string name="routing_rules_title">Routing rules</string>
     <string name="routing_settings_tips">A rule applies only when every configured matching condition is satisfied (AND). Rules are checked from top to bottom; the first matching rule is applied.</string>
     <string name="routing_settings_comma_tip">Separate multiple entries with commas (,).</string>
     <string name="routing_settings_save">Save</string>
@@ -613,6 +614,8 @@
 
     <!-- Вход на другом устройстве -->
     <string name="title_link_device">Sign in on another device</string>
+    <string name="account_link_hint">A new device shows a code — scan it here and it signs in to this account. Or the other way round: show a code here to sign in on this phone.</string>
+    <string name="account_link_action">Open</string>
     <string name="link_show_title">Sign in on this device</string>
     <string name="link_show_hint">Scan this code from the device that already has the subscription — or enter the digits there by hand.</string>
     <string name="link_get_code">Show the code</string>
