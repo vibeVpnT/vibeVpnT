@@ -158,9 +158,12 @@ class MainActivity : HelperBaseComponentActivity() {
             MainDestination.Welcome -> Intent(this, WelcomeActivity::class.java)
             MainDestination.Renew -> {
                 // В сборке для магазина оплаты внутри приложения нет:
-                // подписка продлевается в личном кабинете на сайте.
+                // подписка продлевается в личном кабинете на сайте. Кабинет
+                // открываем сразу вошедшим — номер вводить не нужно.
                 if (BuildConfig.STORE.isNotEmpty()) {
-                    Utils.openUri(this, "${BuildConfig.BRAND_SITE_URL.trimEnd('/')}/account")
+                    lifecycleScope.launch {
+                        Utils.openUri(this@MainActivity, mainViewModel.cabinetUrl())
+                    }
                     return
                 }
                 Intent(this, RenewActivity::class.java)

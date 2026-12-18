@@ -455,6 +455,9 @@ class MainViewModel(
         askBackend(claim = false)
     }
 
+    /** Кабинет на сайте, открытый сразу внутри аккаунта. */
+    suspend fun cabinetUrl(): String = MobileBackend.cabinetUrl()
+
     fun refreshAccountIfChanged() {
         if (!MobileBackend.consumeAccountChanged()) return
         viewModelScope.launch {

@@ -116,6 +116,7 @@ object MobileBackend {
     private const val CREATE_PATH = "/api/v1/account/create"
     private const val LOGIN_PATH = "/api/v1/account/login"
     private const val SIGNIN_PATH = "/api/v1/account/signin"
+    private const val WEB_TOKEN_PATH = "/api/v1/account/web-token"
     private const val CONFIRM_PATH = "/api/v1/account/confirm"
     private const val MIGRATE_PATH = "/api/v1/session/migrate"
     private const val LOGOUT_PATH = "/api/v1/logout"
@@ -576,6 +577,24 @@ object MobileBackend {
             else -> LoginOutcome.NETWORK_ERROR
         }
     }
+
+    /**
+     * Адрес веб-кабинета, открытого сразу внутри аккаунта этого
+     * устройства: одноразовый код идёт во фрагменте (#t=), его не видят
+     * ни логи сервера, ни Referer. Не вошли или нет связи — обычный
+     * адрес кабинета, там войдут по номеру.
+     */
+    suspend fun cabinetUrl(): String = withContext(Dispatchers.IO) {
+        val plain = "${BuildConfig.BRAND_SITE_URL.trimEnd('/')}/account"
+        if (!hasSession) return@withContext plain
+        val token = authorizedPost(WEB_TOKEN_PATH, emptyMap(), WebTokenResponse::class.java)
+            ?.takeIf { it.status == "ok" }
+            ?.token
+            .orEmpty()
+        if (token.isBlank()) plain else "$plain#t=$token"
+    }
+
+    private data class WebTokenResponse(val status: String? = null, val token: String? = null)
 
     /** «Я сохранил номер»: больше его не навязываем. */
     suspend fun confirmNumber(): Boolean = withContext(Dispatchers.IO) {
