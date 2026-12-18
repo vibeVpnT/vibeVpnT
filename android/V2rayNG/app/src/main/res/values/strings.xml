@@ -400,10 +400,12 @@
     <string name="connection_test_testing_count">Testing %d configs…</string>
     <string name="connection_test_available">Connection succeeded in %1$s</string>
     <string name="server_test_delay_value">%1$d ms</string>
+    <string name="server_test_timeout">timeout</string>
     <string name="connection_test_error">Connection test failed: %s</string>
+    <string name="connection_test_timeout">Timeout: the server did not respond</string>
     <string name="connection_test_fail">Internet unavailable</string>
     <string name="connection_test_error_status_code">Error code: #%d</string>
-    <string name="connection_connected">Connected, checking connection…</string>
+    <string name="connection_connected">Connected. Tap to check the connection.</string>
     <string name="connection_not_connected">Not connected</string>
     <string name="connection_running_task_left">Tests running: %s</string>
 

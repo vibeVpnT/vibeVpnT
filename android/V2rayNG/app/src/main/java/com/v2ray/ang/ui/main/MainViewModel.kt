@@ -124,6 +124,16 @@ class MainViewModel(
     private val testRequests = MainTestRequests()
     private var bulkTestJob: Job? = null
 
+    // Сторожа замеров: ответ от службы может не прийти вовсе — процесс
+    // :daemon перезапустился, проверка в ядре зависла. Без них надпись
+    // «Проверка…» оставалась навсегда.
+    private var currentTestWatchdog: Job? = null
+    private var bulkTestWatchdog: Job? = null
+
+    // Проверку текущего сервера отменила служба (ядро перезагружалось,
+    // сменилась сеть) — повторяем один раз, а не оставляем пустое место.
+    private var currentTestRetried = false
+
     private val initialPageReady = CompletableDeferred<Unit>()
 
     // ---------- Service events ----------
@@ -160,23 +170,34 @@ class MainViewModel(
 
             MainServiceEvent.StateStopSuccess -> updateRunningState(false)
             is MainServiceEvent.MeasureDelayResult -> {
-                if (!uiState.value.isRunning || !testRequests.completeCurrent(event.requestId)) return
+                // Сначала гасим запрос, потом смотрим, подключены ли: иначе
+                // ответ, пришедший после отключения, оставлял запрос
+                // висеть, и isTesting не сбрасывался.
+                if (!testRequests.completeCurrent(event.requestId)) return
+                currentTestWatchdog?.cancel()
+                if (!uiState.value.isRunning) {
+                    resetTestStatus()
+                    return
+                }
                 _uiState.update { it.copy(isTesting = testRequests.isTesting, status = MainStatus.ConnectionTest(event.result)) }
             }
 
             is MainServiceEvent.MeasureConfigSuccess -> {
                 val request = testRequests.bulk?.takeIf { it.id == event.requestId } ?: return
+                armBulkWatchdog(request.id)
                 queueTestResult(event.result, request)
             }
 
             is MainServiceEvent.MeasureConfigNotify -> {
                 if (event.requestId == testRequests.bulk?.id) {
+                    armBulkWatchdog(event.requestId)
                     _uiState.update { it.copy(status = MainStatus.TestProgress(event.progress)) }
                 }
             }
 
             is MainServiceEvent.MeasureConfigFinish -> {
                 val request = testRequests.bulk?.takeIf { it.id == event.requestId } ?: return
+                bulkTestWatchdog?.cancel()
                 val scheduledFlush = testResultFlushJob
                 testResultFlushJob = viewModelScope.launch {
                     scheduledFlush?.cancelAndJoin()
@@ -187,7 +208,16 @@ class MainViewModel(
             }
 
             is MainServiceEvent.MeasureDelayCancelled -> {
-                if (testRequests.completeCurrent(event.requestId)) resetTestStatus()
+                if (!testRequests.completeCurrent(event.requestId)) return
+                currentTestWatchdog?.cancel()
+                resetTestStatus()
+                if (uiState.value.isRunning && !currentTestRetried) {
+                    currentTestRetried = true
+                    viewModelScope.launch {
+                        delay(CONNECTION_TEST_DELAY_MS)
+                        if (uiState.value.isRunning && !testRequests.isTesting) startCurrentTest()
+                    }
+                }
             }
 
             is MainServiceEvent.MeasureConfigCancelled -> {
@@ -253,6 +283,8 @@ class MainViewModel(
         val status = if (result.delayMillis >= 0) {
             val delay = dataSource.getString(R.string.server_test_delay_value, result.delayMillis)
             dataSource.getString(R.string.connection_test_available, delay)
+        } else if (isTimeout(result.errorMessage)) {
+            dataSource.getString(R.string.connection_test_timeout)
         } else {
             val detail = result.errorMessage.ifBlank {
                 dataSource.getString(R.string.connection_test_empty_message)
@@ -1177,6 +1209,8 @@ class MainViewModel(
     fun cancelAllPing() {
         bulkTestJob?.cancel()
         bulkTestJob = null
+        bulkTestWatchdog?.cancel()
+        currentTestWatchdog?.cancel()
         testRequests.cancelBulk()
         testRequests.invalidateCurrent()
         cancelPendingTestResults()
@@ -1241,6 +1275,7 @@ class MainViewModel(
                 status = MainStatus.Testing
             )
         }
+        armBulkWatchdog(request.id)
         bulkTestJob = viewModelScope.launch {
             withContext(ioDispatcher) {
                 dataSource.clearAllTestDelayResults(serverGuids)
@@ -1265,10 +1300,46 @@ class MainViewModel(
     }
 
     fun testCurrentServerRealPing() {
+        currentTestRetried = false
+        startCurrentTest()
+    }
+
+    private fun startCurrentTest() {
         if (!uiState.value.isRunning) return
         val requestId = testRequests.beginCurrent()
         _uiState.update { it.copy(isTesting = true, status = MainStatus.Testing) }
+        currentTestWatchdog?.cancel()
+        currentTestWatchdog = viewModelScope.launch {
+            delay(CURRENT_TEST_TIMEOUT_MS)
+            if (!testRequests.completeCurrent(requestId)) return@launch
+            LogUtil.w(AppConfig.TAG, "Проверка соединения: служба не ответила за $CURRENT_TEST_TIMEOUT_MS мс")
+            _uiState.update {
+                it.copy(
+                    isTesting = testRequests.isTesting,
+                    status = if (it.isRunning) MainStatus.ConnectionTest(ConnectionTestResult(-1L, TIMEOUT_MESSAGE))
+                    else MainStatus.Disconnected,
+                )
+            }
+        }
         dataSource.testCurrentServerRealPing(requestId)
+    }
+
+    /**
+     * Замер всех серверов идёт, пока служба присылает результаты и
+     * прогресс. Замолчала на BULK_TEST_SILENCE_MS — считаем замер
+     * оконченным: что успело прийти, остаётся, остальное без отметки.
+     */
+    private fun armBulkWatchdog(requestId: String) {
+        bulkTestWatchdog?.cancel()
+        bulkTestWatchdog = viewModelScope.launch {
+            delay(BULK_TEST_SILENCE_MS)
+            val request = testRequests.bulk?.takeIf { it.id == requestId } ?: return@launch
+            LogUtil.w(AppConfig.TAG, "Замер серверов: служба замолчала на $BULK_TEST_SILENCE_MS мс")
+            testResultFlushJob?.cancelAndJoin()
+            flushPendingTestResults(request)
+            onTestsFinished(request.id)
+            dataSource.cancelAllPing()
+        }
     }
 
     private fun onTestsFinished(requestId: String) {
@@ -1360,5 +1431,17 @@ class MainViewModel(
         // Пауза перед проверкой соединения после подключения: ядру нужно
         // мгновение, чтобы поднять туннель.
         const val CONNECTION_TEST_DELAY_MS = 1_200L
+
+        /** Ядро само сдаётся раньше; это на случай, если ответа нет вовсе. */
+        const val CURRENT_TEST_TIMEOUT_MS = 25_000L
+        const val BULK_TEST_SILENCE_MS = 45_000L
+        private const val TIMEOUT_MESSAGE = "timeout"
+
+        /** Ошибка проверки — это таймаут: ядро пишет «timeout» или
+         *  «deadline exceeded», а пустая ошибка бывает, когда ответа нет. */
+        internal fun isTimeout(message: String): Boolean {
+            val text = message.lowercase()
+            return text.isBlank() || "timeout" in text || "timed out" in text || "deadline" in text
+        }
     }
 }

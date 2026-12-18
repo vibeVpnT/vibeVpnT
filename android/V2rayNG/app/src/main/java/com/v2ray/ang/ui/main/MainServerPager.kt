@@ -304,10 +304,12 @@ internal fun ServerListItem(
     doubleColumnDisplay: Boolean,
     actions: ServerRowActions
 ) {
-    val testResult = if (row.testDelayMillis == 0L) {
-        ""
-    } else {
-        stringResource(R.string.server_test_delay_value, row.testDelayMillis)
+    // Отрицательная задержка — сервер не ответил: вместо «-1 мс» пишем
+    // словом. Причину замер серверов не сообщает, почти всегда это таймаут.
+    val testResult = when {
+        row.testDelayMillis == 0L -> ""
+        row.testDelayMillis < 0L -> stringResource(R.string.server_test_timeout)
+        else -> stringResource(R.string.server_test_delay_value, row.testDelayMillis)
     }
     val selectedStateDescription = if (isSelected) {
         stringResource(R.string.acc_selected_server)
