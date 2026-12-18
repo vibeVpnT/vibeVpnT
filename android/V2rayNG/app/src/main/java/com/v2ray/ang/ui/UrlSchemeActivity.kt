@@ -10,6 +10,7 @@ import com.v2ray.ang.R
 import com.v2ray.ang.extension.toast
 import com.v2ray.ang.extension.toastError
 import com.v2ray.ang.handler.AngConfigManager
+import com.v2ray.ang.handler.MobileBackend
 import com.v2ray.ang.ui.base.BaseComponentActivity
 import com.v2ray.ang.ui.link.LinkActivity
 import com.v2ray.ang.ui.main.MainActivity
@@ -43,6 +44,13 @@ class UrlSchemeActivity : BaseComponentActivity() {
                             val uri: Uri? = intent.data
                             val shareUrl = uri?.getQueryParameter("url").orEmpty()
                             parseUri(shareUrl, uri?.fragment)
+                        }
+
+                        // Вход из бота: одноразовый код аккаунта ключа.
+                        // Меняет его на сессию MainActivity (provision).
+                        "signin" -> {
+                            val token = data?.getQueryParameter("t").orEmpty()
+                            if (token.isNotBlank()) MobileBackend.pendingSignin = token
                         }
 
                         // Доступ другому устройству: в ссылке из его QR

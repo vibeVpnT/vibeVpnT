@@ -91,6 +91,8 @@ data class MainUiState(
 sealed interface MainAction {
     data object Initialize : MainAction
     data object RefreshGroups : MainAction
+    /** Пришла ссылка входа из бота, а приложение уже было открыто. */
+    data object SignInFromLink : MainAction
     data object ToggleService : MainAction
     data object TestCurrentServer : MainAction
     data object TestAllServers : MainAction

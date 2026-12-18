@@ -13,8 +13,13 @@ import com.v2ray.ang.ui.compose.Brand
 import com.v2ray.ang.util.JsonUtil
 import com.v2ray.ang.util.LogUtil
 import com.v2ray.ang.util.Utils
+import com.android.installreferrer.api.InstallReferrerClient
+import com.android.installreferrer.api.InstallReferrerStateListener
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -110,6 +115,7 @@ object MobileBackend {
     private const val TRIAL_PATH = "/api/v1/account/trial"
     private const val CREATE_PATH = "/api/v1/account/create"
     private const val LOGIN_PATH = "/api/v1/account/login"
+    private const val SIGNIN_PATH = "/api/v1/account/signin"
     private const val CONFIRM_PATH = "/api/v1/account/confirm"
     private const val MIGRATE_PATH = "/api/v1/session/migrate"
     private const val LOGOUT_PATH = "/api/v1/logout"
@@ -266,6 +272,110 @@ object MobileBackend {
     /** Вошло ли устройство в аккаунт. */
     val hasSession: Boolean get() = sessionToken.isNotBlank()
 
+    // --- Вход по коду из бота ------------------------------------------------
+
+    /**
+     * Одноразовый код входа, который ещё не обменян на сессию.
+     *
+     * Приходит ссылкой proxyvv://signin?t=<код> (кнопка в боте) или, если
+     * приложения не было, через Google Play — в referrer установки. Код
+     * даёт вход в аккаунт ключа из бота; адреса подписки в ссылке нет.
+     * Обменивает его provision — при запуске или по onNewIntent.
+     */
+    private const val PREF_PENDING_SIGNIN = "pref_account_pending_signin"
+
+    /** Referrer установки уже прочитан: он один на установку, и читать его
+     *  при каждом запуске незачем. */
+    private const val PREF_REFERRER_CHECKED = "pref_install_referrer_checked"
+
+    /** Ключ кода в referrer — так его кладёт страница подключения. */
+    private const val REFERRER_SIGNIN_KEY = "vv_signin"
+
+    var pendingSignin: String
+        get() = MmkvManager.decodeSettingsString(PREF_PENDING_SIGNIN, "").orEmpty()
+        set(value) {
+            MmkvManager.encodeSettings(PREF_PENDING_SIGNIN, value.trim().take(128))
+        }
+
+    val hasPendingSignin: Boolean get() = pendingSignin.isNotBlank()
+
+    /**
+     * Обменивает код на сессию. Прежняя сессия, если была, заменяется —
+     * как при входе по номеру: человек сам нажал «подключить» в боте.
+     * Нет связи — код остаётся до следующей попытки; отказ (истёк, уже
+     * использован) — код выбрасываем.
+     */
+    private fun redeemPendingSignin() {
+        val token = pendingSignin
+        if (token.isBlank()) return
+        val answer = post(SIGNIN_PATH, deviceFields() + ("token" to token), SessionResponse::class.java)
+            ?: return
+        pendingSignin = ""
+        if (openSession(answer)) {
+            onboardingSkipped = true
+            LogUtil.i(AppConfig.TAG, "Вход в аккаунт по коду из бота")
+        } else {
+            LogUtil.w(AppConfig.TAG, "Код входа не принят: ${answer.status}")
+        }
+    }
+
+    /**
+     * Код из referrer установки — для тех, кто пришёл из бота без
+     * приложения: Google Play передаёт referrer из ссылки на страницу
+     * приложения. Только пока не вошли и только один раз.
+     */
+    private suspend fun takeSigninFromInstallReferrer(context: Context) {
+        if (hasSession || hasPendingSignin) return
+        if (MmkvManager.decodeSettingsBool(PREF_REFERRER_CHECKED, false)) return
+
+        val referrer = readInstallReferrer(context) ?: return
+        MmkvManager.encodeSettings(PREF_REFERRER_CHECKED, true)
+        val token = referrer.split('&')
+            .map { it.split('=', limit = 2) }
+            .firstOrNull { it.size == 2 && it[0] == REFERRER_SIGNIN_KEY }
+            ?.get(1)
+            .orEmpty()
+        if (token.isNotBlank()) pendingSignin = token
+    }
+
+    /**
+     * Строка referrer установки. Пусто — Google Play её не дал (поставили
+     * не из Play, сервис не поддерживается); null — сервис сейчас не
+     * ответил, спросим при следующем запуске.
+     */
+    private suspend fun readInstallReferrer(context: Context): String? =
+        withTimeoutOrNull(REFERRER_TIMEOUT_MS) {
+            suspendCancellableCoroutine { cont ->
+                val client = InstallReferrerClient.newBuilder(context.applicationContext).build()
+                fun finish(value: String?) {
+                    runCatching { client.endConnection() }
+                    if (cont.isActive) cont.resume(value)
+                }
+                try {
+                    client.startConnection(object : InstallReferrerStateListener {
+                        override fun onInstallReferrerSetupFinished(code: Int) {
+                            when (code) {
+                                InstallReferrerClient.InstallReferrerResponse.OK -> finish(
+                                    runCatching { client.installReferrer.installReferrer }.getOrNull().orEmpty()
+                                )
+                                InstallReferrerClient.InstallReferrerResponse.FEATURE_NOT_SUPPORTED,
+                                InstallReferrerClient.InstallReferrerResponse.DEVELOPER_ERROR -> finish("")
+                                else -> finish(null)
+                            }
+                        }
+
+                        override fun onInstallReferrerServiceDisconnected() = finish(null)
+                    })
+                } catch (error: Exception) {
+                    LogUtil.w(AppConfig.TAG, "Install Referrer недоступен", error)
+                    finish("")
+                }
+                cont.invokeOnCancellation { runCatching { client.endConnection() } }
+            }
+        }
+
+    private const val REFERRER_TIMEOUT_MS = 5_000L
+
     /** Номер аккаунта, каким его прислал бэкенд. Пусто — не вошли. */
     val accountNumber: String
         get() = if (hasSession) MmkvManager.decodeSettingsString(PREF_ACCOUNT_NUMBER, "").orEmpty() else ""
@@ -371,6 +481,11 @@ object MobileBackend {
     suspend fun provision(context: Context, claim: Boolean = false): Result =
         withContext(Dispatchers.IO) {
         if (!isConfigured) return@withContext Result(Status.UNAVAILABLE)
+
+        // Пришли из бота — входим в аккаунт его ключа раньше всего
+        // остального: ни обмен Android ID, ни создание аккаунта не нужны.
+        takeSigninFromInstallReferrer(context)
+        redeemPendingSignin()
 
         when (ensureSession(context)) {
             SessionState.OFFLINE -> return@withContext Result(Status.NETWORK_ERROR)

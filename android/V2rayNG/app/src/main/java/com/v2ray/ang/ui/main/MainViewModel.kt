@@ -295,6 +295,7 @@ class MainViewModel(
         when (action) {
             MainAction.Initialize -> initialize()
             MainAction.RefreshGroups -> setupGroupTab(forceRefresh = true)
+            MainAction.SignInFromLink -> signInFromLink()
             MainAction.TestAllServers -> testAllRealPing(true)
             MainAction.TestRealAllServers -> testAllRealPing()
             MainAction.CancelTesting -> cancelAllPing()
@@ -442,6 +443,18 @@ class MainViewModel(
      * Вернулись с другого экрана. Если там вошли в аккаунт или вышли из
      * него, подписка и серверы теперь другие — спрашиваем бэкенд заново.
      */
+    /**
+     * Ссылка входа из бота при уже открытом приложении: provision
+     * обменяет код на сессию, и подписку берём уже нового аккаунта.
+     */
+    private fun signInFromLink() {
+        if (!MobileBackend.hasPendingSignin) return
+        viewModelScope.launch {
+            cacheMutex.withLock { groupDataCache.clear() }
+        }
+        askBackend(claim = false)
+    }
+
     fun refreshAccountIfChanged() {
         if (!MobileBackend.consumeAccountChanged()) return
         viewModelScope.launch {

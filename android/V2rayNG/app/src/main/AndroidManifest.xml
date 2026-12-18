@@ -203,6 +203,7 @@
                 <data android:host="install-config" />
                 <data android:host="install-sub" />
                 <data android:host="join" />
+                <data android:host="signin" />
             </intent-filter>
         </activity>
         <activity

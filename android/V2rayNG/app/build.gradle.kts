@@ -223,6 +223,10 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
 
+    // Referrer установки: код входа из бота едет через Google Play
+    // (MobileBackend.takeSigninFromInstallReferrer).
+    implementation(libs.installreferrer)
+
     // Core Libraries
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar", "*.jar"))))
 

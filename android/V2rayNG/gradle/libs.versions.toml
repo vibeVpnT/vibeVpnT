@@ -5,6 +5,9 @@ agp = "9.4.1"
 # согласованными между собой.
 googleServices = "4.4.2"
 firebaseBom = "33.5.1"
+# Referrer установки из Google Play: код входа из бота для тех, кто
+# ставил приложение по кнопке в боте.
+installReferrer = "2.2"
 desugarJdkLibs = "2.1.5"
 gradleLicensePlugin = "0.9.91"
 kotlin = "2.4.20"
@@ -68,6 +71,7 @@ lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-com
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+installreferrer = { module = "com.android.installreferrer:installreferrer", version.ref = "installReferrer" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
