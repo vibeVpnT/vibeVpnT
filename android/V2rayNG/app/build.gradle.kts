@@ -121,7 +121,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: сжатие и обфускация. Без них Google Play ставит «Оптимизация
+            // DEX-кода ниже порога» (обфускация 1 %). Что R8 трогать нельзя —
+            // в proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
