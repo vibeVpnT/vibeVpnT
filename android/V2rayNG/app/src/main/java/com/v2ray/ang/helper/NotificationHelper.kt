@@ -3,6 +3,7 @@ package com.v2ray.ang.helper
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.os.Build
@@ -37,11 +38,13 @@ object NotificationHelper {
         channelType: NotificationChannelType,
         context: Context,
         title: String,
-        content: String
+        content: String,
+        contentIntent: PendingIntent? = null
     ) {
         ensureChannelCreated(channelType, context)
         val notificationManager = getNotificationManager(context)
         val builder = buildNotificationBuilder(channelType, context, title, content)
+        contentIntent?.let { builder.setContentIntent(it).setAutoCancel(true) }
         notificationManager.notify(channelType.notificationId, builder.build())
     }
 

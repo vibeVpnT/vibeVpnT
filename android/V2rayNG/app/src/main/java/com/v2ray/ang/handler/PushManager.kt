@@ -23,6 +23,14 @@ import kotlin.coroutines.suspendCoroutine
 object PushManager {
 
     /**
+     * Куда вести по нажатию на уведомление: поле data пуша.
+     * В фоне Firebase сам кладёт data в extras запуска MainActivity,
+     * при открытом приложении extras кладёт PushService.
+     */
+    const val EXTRA_OPEN = "open"
+    const val OPEN_SUPPORT = "support"
+
+    /**
      * Сообщает бэкенду адрес этого телефона.
      *
      * Зовётся при запуске и всякий раз, когда Firebase адрес меняет —

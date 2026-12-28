@@ -23,6 +23,7 @@ import com.v2ray.ang.extension.toastError
 import com.v2ray.ang.extension.toastSuccess
 import com.v2ray.ang.handler.AngConfigManager
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.PushManager
 import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.ui.AboutActivity
@@ -103,6 +104,7 @@ class MainActivity : HelperBaseComponentActivity() {
         mainViewModel.onAction(MainAction.Initialize)
 
         checkAndRequestPermission(PermissionType.POST_NOTIFICATIONS) {}
+        if (savedInstanceState == null) openFromPush(intent)
     }
 
     // MainActivity — singleTask: ссылка входа из бота при открытом
@@ -111,6 +113,15 @@ class MainActivity : HelperBaseComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         mainViewModel.onAction(MainAction.SignInFromLink)
+        openFromPush(intent)
+    }
+
+    // Нажатие на пуш с data open=support ведёт сразу в чат поддержки.
+    // Extra снимаем, чтобы при пересоздании экрана чат не открылся снова.
+    private fun openFromPush(intent: Intent?) {
+        if (intent?.getStringExtra(PushManager.EXTRA_OPEN) != PushManager.OPEN_SUPPORT) return
+        intent.removeExtra(PushManager.EXTRA_OPEN)
+        navigateTo(MainDestination.Support)
     }
 
     @Composable
